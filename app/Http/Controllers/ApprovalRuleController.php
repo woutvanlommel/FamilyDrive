@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ApprovalRule;
+use App\Models\Household;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ApprovalRuleController extends Controller
+{
+    public function index()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $households = $user->households()->pluck('id');
+        $rules = ApprovalRule::whereIn('household_id', $households)->with('household', 'user')->get();
+        return view('approval-rules.index', compact('rules'));
+    }
+
+    public function create()
+    {
+        $households = Auth::user()->households;
+        return view('approval-rules.create', compact('households'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'household_id' => 'required|exists:households,id',
+            'user_id' => 'required|exists:users,id',
+            'rule_type' => 'required|in:max_days_ahead,fixed_slots',
+            'value' => 'required',
+        ]);
+
+        // Convert value to JSON
+        $validated['value'] = json_encode($validated['value']);
+
+        ApprovalRule::create($validated);
+
+        return redirect()->route('approval-rules.index')->with('success', 'Rule created!');
+    }
+
+    public function show(ApprovalRule $rule)
+    {
+        $rule->load('household', 'user');
+        return view('approval-rules.show', compact('rule'));
+    }
+
+    public function edit(ApprovalRule $rule)
+    {
+        $households = Household::all();
+        $users = User::all();
+        return view('approval-rules.edit', compact('rule', 'households', 'users'));
+    }
+
+    public function update(Request $request, ApprovalRule $rule)
+    {
+        $validated = $request->validate([
+            'household_id' => 'required|exists:households,id',
+            'user_id' => 'required|exists:users,id',
+            'rule_type' => 'required|in:max_days_ahead,fixed_slots',
+            'value' => 'required',
+        ]);
+
+        $validated['value'] = json_encode($validated['value']);
+
+        $rule->update($validated);
+
+        return redirect()->route('approval-rules.index')->with('success', 'Rule updated!');
+    }
+
+    public function destroy(ApprovalRule $rule)
+    {
+        $rule->delete();
+        return redirect()->route('approval-rules.index')->with('success', 'Rule deleted!');
+    }
+}

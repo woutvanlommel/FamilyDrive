@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Booking;
+use App\Models\Car;
+use App\Models\Household;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class BookingController extends Controller
+{
+    public function index()
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        $households = $user->households()->pluck('id');
+        $bookings = Booking::whereIn('household_id', $households)->with('car', 'user', 'household')->get();
+        return view('bookings.index', compact('bookings'));
+    }
+
+    public function create()
+    {
+        $households = Auth::user()->households;
+        $cars = Car::whereIn('household_id', $households->pluck('id'))->get();
+        return view('bookings.create', compact('cars', 'households'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'household_id' => 'required|exists:households,id',
+            'car_id' => 'required|exists:cars,id',
+            'start_time' => 'required|date_format:Y-m-d H:i',
+            'end_time' => 'required|date_format:Y-m-d H:i|after:start_time',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        $inHousehold = $user->households()->where('household_id', $validated['household_id'])->exists();
+        if (!$inHousehold) {
+            return back()->with('error', 'Unauthorized');
+        }
+
+        $validated['user_id'] = Auth::id();
+        $validated['status'] = 'pending';
+
+        $booking = Booking::create($validated);
+
+        return redirect()->route('bookings.show', $booking)->with('success', 'Booking created! Awaiting approval.');
+    }
+
+    public function show(Booking $booking)
+    {
+        $booking->load('car', 'user', 'household', 'approvals.user');
+        return view('bookings.show', compact('booking'));
+    }
+
+    public function edit(Booking $booking)
+    {
+        $cars = Car::all();
+        $households = Household::all();
+        return view('bookings.edit', compact('booking', 'cars', 'households'));
+    }
+
+    public function update(Request $request, Booking $booking)
+    {
+        $validated = $request->validate([
+            'household_id' => 'required|exists:households,id',
+            'car_id' => 'required|exists:cars,id',
+            'start_time' => 'required|date_format:Y-m-d H:i',
+            'end_time' => 'required|date_format:Y-m-d H:i|after:start_time',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        $booking->update($validated);
+
+        return redirect()->route('bookings.show', $booking)->with('success', 'Booking updated!');
+    }
+
+    public function destroy(Booking $booking)
+    {
+        $booking->delete();
+        return redirect()->route('bookings.index')->with('success', 'Booking deleted!');
+    }
+}

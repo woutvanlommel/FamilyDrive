@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Household;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Models\User;
 
 class HouseholdController extends Controller
 {
     public function index()
     {
-        $households = Auth::user()->households()->with('users', 'cars', 'bookings')->get();
+        /** @var User $user */
+        $user = Auth::user();
+        $households = $user->households()->with('users', 'cars', 'bookings')->get();
         return view('households.index', compact('households'));
     }
 
@@ -31,8 +34,9 @@ class HouseholdController extends Controller
 
         $household = Household::create($validated);
 
-        // Add creator as admin
-        Auth::user()->households()->attach($household->id, ['role' => 'admin']);
+        /** @var User $user */
+        $user = Auth::user();
+        $user->households()->attach($household->id, ['role' => 'admin']);
 
         return redirect()->route('households.show', $household)->with('success', 'Household created!');
     }

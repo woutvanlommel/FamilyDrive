@@ -13,6 +13,9 @@ class Household extends Model
 {
     use SoftDeletes;
 
+    /**
+     * @return BelongsToMany<User>
+     */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -20,16 +23,25 @@ class Household extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Car>
+     */
     public function cars(): HasMany
     {
         return $this->hasMany(Car::class);
     }
 
+    /**
+     * @return HasMany<Booking>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<ApprovalRule>
+     */
     public function approvalRules(): HasMany
     {
         return $this->hasMany(ApprovalRule::class);
