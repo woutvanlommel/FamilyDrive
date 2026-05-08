@@ -46,6 +46,16 @@ class BookingController extends Controller
             return back()->with('error', 'Unauthorized');
         }
 
+        $overlap = Booking::where('car_id', $validated['car_id'])
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
+            ->exists();
+
+        if ($overlap) {
+            return back()->withInput()->withErrors(['car_id' => 'This car is already booked during the selected time.']);
+        }
+
         $validated['user_id'] = Auth::id();
         $validated['status'] = 'pending';
 
@@ -79,6 +89,17 @@ class BookingController extends Controller
             'end_time' => 'required|date|after:start_time',
             'reason' => 'nullable|string|max:500',
         ]);
+
+        $overlap = Booking::where('car_id', $validated['car_id'])
+            ->whereIn('status', ['pending', 'approved'])
+            ->where('id', '!=', $booking->id)
+            ->where('start_time', '<', $validated['end_time'])
+            ->where('end_time', '>', $validated['start_time'])
+            ->exists();
+
+        if ($overlap) {
+            return back()->withInput()->withErrors(['car_id' => 'This car is already booked during the selected time.']);
+        }
 
         $booking->update($validated);
 
