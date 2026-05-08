@@ -2,82 +2,117 @@
 
 @section('content')
 <div class="space-y-6 max-w-3xl">
+
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <a href="{{ route('bookings.index') }}" class="text-gray-400 hover:text-gray-600 transition">
+            <a href="{{ route('bookings.index') }}" class="text-gray-400 hover:text-gray-600 transition mt-0.5">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </a>
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">
-                    {{ $booking->car->brand }} {{ $booking->car->model }}
-                </h1>
-                <p class="text-sm text-gray-500">{{ $booking->household->name }}</p>
+                <h1 class="text-2xl font-bold text-gray-900">{{ $booking->car->brand }} {{ $booking->car->model }}</h1>
+                <p class="text-sm text-gray-400 mt-0.5">{{ $booking->household->name }}</p>
             </div>
         </div>
-        <div class="flex items-center gap-2">
-            <span class="text-sm {{ $booking->status === 'approved' ? 'text-green-600 bg-green-50' : ($booking->status === 'rejected' ? 'text-red-600 bg-red-50' : 'text-yellow-600 bg-yellow-50') }} px-3 py-1 rounded-full border {{ $booking->status === 'approved' ? 'border-green-200' : ($booking->status === 'rejected' ? 'border-red-200' : 'border-yellow-200') }}">
-                {{ ucfirst($booking->status) }}
-            </span>
+        <div class="flex items-center gap-2 shrink-0">
+            @if($booking->status === 'approved')
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-green-700 bg-green-50 border border-green-200 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span> Approved
+                </span>
+            @elseif($booking->status === 'rejected')
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span> Rejected
+                </span>
+            @else
+                <span class="inline-flex items-center gap-1.5 text-sm font-medium text-yellow-700 bg-yellow-50 border border-yellow-200 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></span> Pending
+                </span>
+            @endif
             @if($booking->status === 'pending')
-                <a href="{{ route('bookings.edit', $booking) }}" class="px-4 py-2 border border-gray-300 text-sm text-gray-700 rounded-lg hover:bg-gray-50 transition">Edit</a>
+                <a href="{{ route('bookings.edit', $booking) }}"
+                   class="px-3 py-1.5 border border-gray-200 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 transition">
+                    Edit
+                </a>
             @endif
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
         {{-- Booking details --}}
-        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
-            <h2 class="font-semibold text-gray-900 mb-4">Details</h2>
-            <dl class="grid grid-cols-2 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-900">Booking details</h2>
+            </div>
+
+            {{-- Time block --}}
+            <div class="px-5 py-5 border-b border-gray-100 flex items-center gap-6">
                 <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">Booked by</dt>
-                    <dd class="font-medium text-gray-900 mt-0.5">{{ $booking->user->fullName }}</dd>
+                    <p class="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1">Start</p>
+                    <p class="text-lg font-bold text-gray-900">{{ $booking->start_time->format('H:i') }}</p>
+                    <p class="text-sm text-gray-500">{{ $booking->start_time->format('d M Y') }}</p>
                 </div>
-                <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">Car</dt>
-                    <dd class="mt-0.5">
-                        <a href="{{ route('cars.show', $booking->car) }}" class="text-blue-600 hover:underline text-sm">
-                            {{ $booking->car->brand }} {{ $booking->car->model }}
-                        </a>
-                    </dd>
+                <div class="flex-1 flex items-center gap-2">
+                    <div class="flex-1 h-px bg-gray-200"></div>
+                    <span class="text-xs text-gray-400 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap">
+                        {{ $booking->start_time->diffForHumans($booking->end_time, true) }}
+                    </span>
+                    <div class="flex-1 h-px bg-gray-200"></div>
                 </div>
-                <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">Start</dt>
-                    <dd class="font-medium text-gray-900 mt-0.5">{{ $booking->start_time->format('d M Y, H:i') }}</dd>
+                <div class="text-right">
+                    <p class="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1">End</p>
+                    <p class="text-lg font-bold text-gray-900">{{ $booking->end_time->format('H:i') }}</p>
+                    <p class="text-sm text-gray-500">{{ $booking->end_time->format('d M Y') }}</p>
                 </div>
-                <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">End</dt>
-                    <dd class="font-medium text-gray-900 mt-0.5">{{ $booking->end_time->format('d M Y, H:i') }}</dd>
+            </div>
+
+            {{-- Info rows --}}
+            <div class="divide-y divide-gray-50">
+                <div class="flex items-center justify-between px-5 py-3">
+                    <span class="text-sm text-gray-500">Booked by</span>
+                    <span class="text-sm font-medium text-gray-900">{{ $booking->user->fullName }}</span>
                 </div>
-                <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">Duration</dt>
-                    <dd class="font-medium text-gray-900 mt-0.5">{{ $booking->start_time->diffForHumans($booking->end_time, true) }}</dd>
+                <div class="flex items-center justify-between px-5 py-3">
+                    <span class="text-sm text-gray-500">Car</span>
+                    <a href="{{ route('cars.show', $booking->car) }}" class="text-sm font-medium text-blue-600 hover:underline">
+                        {{ $booking->car->brand }} {{ $booking->car->model }}
+                    </a>
                 </div>
-                <div>
-                    <dt class="text-xs text-gray-500 uppercase tracking-wide">License Plate</dt>
-                    <dd class="font-mono font-medium text-gray-900 mt-0.5">{{ $booking->car->license_plate }}</dd>
+                <div class="flex items-center justify-between px-5 py-3">
+                    <span class="text-sm text-gray-500">License plate</span>
+                    <span class="text-sm font-mono font-semibold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-md tracking-widest">
+                        {{ $booking->car->license_plate }}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between px-5 py-3">
+                    <span class="text-sm text-gray-500">Household</span>
+                    <a href="{{ route('households.show', $booking->household) }}" class="text-sm font-medium text-blue-600 hover:underline">
+                        {{ $booking->household->name }}
+                    </a>
                 </div>
                 @if($booking->reason)
-                    <div class="col-span-2">
-                        <dt class="text-xs text-gray-500 uppercase tracking-wide">Reason</dt>
-                        <dd class="text-gray-700 mt-0.5">{{ $booking->reason }}</dd>
+                    <div class="px-5 py-3">
+                        <span class="text-sm text-gray-500 block mb-1">Reason</span>
+                        <p class="text-sm text-gray-700">{{ $booking->reason }}</p>
                     </div>
                 @endif
-            </dl>
+            </div>
 
+            {{-- Approve / Reject --}}
             @if($booking->status === 'pending')
-                <div class="flex gap-3 mt-6 pt-4 border-t border-gray-100">
-                    <form action="{{ route('bookings.approve', $booking) }}" method="POST">
+                <div class="px-5 py-4 border-t border-gray-100 bg-gray-50 flex gap-3">
+                    <form action="{{ route('bookings.approve', $booking) }}" method="POST" class="flex-1">
                         @csrf
-                        <button type="submit" class="px-4 py-2 bg-green-600 text-white text-sm rounded-lg hover:bg-green-700 transition">
+                        <button type="submit"
+                            class="w-full py-2.5 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition">
                             Approve
                         </button>
                     </form>
-                    <form action="{{ route('bookings.reject', $booking) }}" method="POST">
+                    <form action="{{ route('bookings.reject', $booking) }}" method="POST" class="flex-1">
                         @csrf
-                        <button type="submit" class="px-4 py-2 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition">
+                        <button type="submit"
+                            class="w-full py-2.5 bg-white text-red-600 text-sm font-semibold rounded-lg border border-red-200 hover:bg-red-50 transition">
                             Reject
                         </button>
                     </form>
@@ -85,21 +120,33 @@
             @endif
         </div>
 
-        {{-- Approvals --}}
-        <div class="bg-white rounded-xl border border-gray-200 p-6">
-            <h2 class="font-semibold text-gray-900 mb-4">Approvals</h2>
+        {{-- Approvals sidebar --}}
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-900">Approvals</h2>
+            </div>
+
             @if($booking->approvals->isEmpty())
-                <p class="text-sm text-gray-500">No approvals yet.</p>
+                <div class="px-5 py-10 text-center">
+                    <p class="text-sm text-gray-400">No action yet.</p>
+                </div>
             @else
-                <div class="space-y-3">
+                <div class="divide-y divide-gray-50">
                     @foreach($booking->approvals as $approval)
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-gray-900">{{ $approval->user->fullName }}</p>
-                                <p class="text-xs text-gray-500">{{ $approval->created_at->diffForHumans() }}</p>
+                        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0
+                                    {{ $approval->status === 'approved' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                                    {{ substr($approval->user->name, 0, 1) }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900">{{ $approval->user->fullName }}</p>
+                                    <p class="text-xs text-gray-400">{{ $approval->created_at->diffForHumans() }}</p>
+                                </div>
                             </div>
-                            <span class="text-xs {{ $approval->status === 'approved' ? 'text-green-600 bg-green-50' : 'text-red-600 bg-red-50' }} px-2 py-0.5 rounded-full">
-                                {{ $approval->status }}
+                            <span class="text-xs font-medium shrink-0
+                                {{ $approval->status === 'approved' ? 'text-green-600' : 'text-red-600' }}">
+                                {{ ucfirst($approval->status) }}
                             </span>
                         </div>
                     @endforeach

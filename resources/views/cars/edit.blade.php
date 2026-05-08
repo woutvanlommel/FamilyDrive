@@ -8,58 +8,75 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
             </svg>
         </a>
-        <h1 class="text-2xl font-bold text-gray-900">Edit {{ $car->brand }} {{ $car->model }}</h1>
+        <h1 class="text-2xl font-bold text-gray-900">Edit Car</h1>
     </div>
 
-    <form action="{{ route('cars.update', $car) }}" method="POST" class="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
+    <form action="{{ route('cars.update', $car) }}" method="POST" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
         @csrf
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Household <span class="text-red-500">*</span></label>
-            <select name="household_id" required
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        {{-- Household --}}
+        <div class="px-6 py-5 border-b border-gray-100">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">1 — Household</p>
+            <div class="grid grid-cols-1 sm:grid-cols-{{ $households->count() > 3 ? '2' : $households->count() }} gap-2">
                 @foreach($households as $household)
-                    <option value="{{ $household->id }}" {{ old('household_id', $car->household_id) == $household->id ? 'selected' : '' }}>
-                        {{ $household->name }}
-                    </option>
+                    <label class="flex items-center gap-3 px-4 py-3 rounded-lg border-2 cursor-pointer transition
+                        has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 border-gray-200 hover:border-gray-300 hover:bg-gray-50">
+                        <input type="radio" name="household_id" value="{{ $household->id }}"
+                            {{ old('household_id', $car->household_id) == $household->id ? 'checked' : '' }} class="sr-only" required>
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 text-gray-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">{{ $household->name }}</span>
+                    </label>
                 @endforeach
-            </select>
+            </div>
+            @error('household_id') <p class="text-red-500 text-xs mt-2">{{ $message }}</p> @enderror
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Brand <span class="text-red-500">*</span></label>
-                <input type="text" name="brand" value="{{ old('brand', $car->brand) }}" required
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Model <span class="text-red-500">*</span></label>
-                <input type="text" name="model" value="{{ old('model', $car->model) }}" required
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        {{-- Vehicle details --}}
+        <div class="px-6 py-5 border-b border-gray-100">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">2 — Vehicle Details</p>
+            <div class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Brand <span class="text-red-400">*</span></label>
+                        <input type="text" name="brand" value="{{ old('brand', $car->brand) }}" required
+                            class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Model <span class="text-red-400">*</span></label>
+                        <input type="text" name="model" value="{{ old('model', $car->model) }}" required
+                            class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">License Plate <span class="text-red-400">*</span></label>
+                        <input type="text" name="license_plate" value="{{ old('license_plate', $car->license_plate) }}" required
+                            class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">Seats <span class="text-red-400">*</span></label>
+                        <input type="number" name="seats" value="{{ old('seats', $car->seats) }}" min="1" max="9" required
+                            class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">License Plate <span class="text-red-500">*</span></label>
-                <input type="text" name="license_plate" value="{{ old('license_plate', $car->license_plate) }}" required
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono uppercase">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Seats <span class="text-red-500">*</span></label>
-                <input type="number" name="seats" value="{{ old('seats', $car->seats) }}" min="1" max="9" required
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-        </div>
-
-        <div class="flex justify-between pt-2">
+        {{-- Actions --}}
+        <div class="px-6 py-4 bg-gray-50 flex justify-between items-center">
             <button type="button" onclick="document.getElementById('delete-form').submit()"
-                class="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition">
-                Delete
+                class="px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition">
+                Delete Car
             </button>
             <div class="flex gap-3">
-                <a href="{{ route('cars.show', $car) }}" class="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition">Cancel</a>
-                <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition">Save Changes</button>
+                <a href="{{ route('cars.show', $car) }}" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-200 rounded-lg transition">Cancel</a>
+                <button type="submit" class="px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition">
+                    Save Changes
+                </button>
             </div>
         </div>
     </form>
