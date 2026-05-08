@@ -13,7 +13,7 @@ class UserController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $households = $user->households()->pluck('id');
+        $households = $user->households()->pluck('households.id');
         $users = User::whereHas('households', function ($query) use ($households) {
             $query->whereIn('households.id', $households);
         })->with('households')->get();

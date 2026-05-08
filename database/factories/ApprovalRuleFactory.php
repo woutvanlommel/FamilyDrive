@@ -21,8 +21,8 @@ class ApprovalRuleFactory extends Factory
             'user_id' => User::factory(),
             'rule_type' => $ruleType,
             'value' => $ruleType === 'max_days_ahead'
-                ? json_encode(['days' => fake()->numberBetween(1, 30)])
-                : json_encode(['slots' => fake()->numberBetween(1, 10)]),
+                ? ['days' => fake()->numberBetween(1, 30)]
+                : ['slots' => fake()->numberBetween(1, 10)],
         ];
     }
 }

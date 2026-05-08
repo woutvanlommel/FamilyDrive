@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ApprovalRule;
-use App\Models\Household;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,15 +13,19 @@ class ApprovalRuleController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $households = $user->households()->pluck('id');
+        $households = $user->households()->pluck('households.id');
         $rules = ApprovalRule::whereIn('household_id', $households)->with('household', 'user')->get();
         return view('approval-rules.index', compact('rules'));
     }
 
     public function create()
     {
-        $households = Auth::user()->households;
-        return view('approval-rules.create', compact('households'));
+        /** @var User $user */
+        $user = Auth::user();
+        $households = $user->households;
+        $householdIds = $households->pluck('id');
+        $users = User::whereHas('households', fn($q) => $q->whereIn('households.id', $householdIds))->get();
+        return view('approval-rules.create', compact('households', 'users'));
     }
 
     public function store(Request $request)
@@ -37,6 +40,9 @@ class ApprovalRuleController extends Controller
         // Convert value to JSON
         $validated['value'] = json_encode($validated['value']);
 
+        // Convert value to JSON
+        $validated['value'] = json_decode($validated['value'], true) ?? $validated['value'];
+
         ApprovalRule::create($validated);
 
         return redirect()->route('approval-rules.index')->with('success', 'Rule created!');
@@ -50,8 +56,11 @@ class ApprovalRuleController extends Controller
 
     public function edit(ApprovalRule $rule)
     {
-        $households = Household::all();
-        $users = User::all();
+        /** @var User $user */
+        $user = Auth::user();
+        $households = $user->households;
+        $householdIds = $households->pluck('id');
+        $users = User::whereHas('households', fn($q) => $q->whereIn('households.id', $householdIds))->get();
         return view('approval-rules.edit', compact('rule', 'households', 'users'));
     }
 
@@ -64,7 +73,7 @@ class ApprovalRuleController extends Controller
             'value' => 'required',
         ]);
 
-        $validated['value'] = json_encode($validated['value']);
+        $validated['value'] = json_decode($validated['value'], true) ?? $validated['value'];
 
         $rule->update($validated);
 

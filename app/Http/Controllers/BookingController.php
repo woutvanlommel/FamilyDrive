@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Car;
-use App\Models\Household;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +14,7 @@ class BookingController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $households = $user->households()->pluck('id');
+        $households = $user->households()->pluck('households.id');
         $bookings = Booking::whereIn('household_id', $households)->with('car', 'user', 'household')->get();
         return view('bookings.index', compact('bookings'));
     }
@@ -32,8 +31,8 @@ class BookingController extends Controller
         $validated = $request->validate([
             'household_id' => 'required|exists:households,id',
             'car_id' => 'required|exists:cars,id',
-            'start_time' => 'required|date_format:Y-m-d H:i',
-            'end_time' => 'required|date_format:Y-m-d H:i|after:start_time',
+            'start_time' => 'required|date|after:now',
+            'end_time' => 'required|date|after:start_time',
             'reason' => 'nullable|string|max:500',
         ]);
 
@@ -60,8 +59,11 @@ class BookingController extends Controller
 
     public function edit(Booking $booking)
     {
-        $cars = Car::all();
-        $households = Household::all();
+        /** @var User $user */
+        $user = Auth::user();
+        $householdIds = $user->households()->pluck('households.id');
+        $households = $user->households;
+        $cars = Car::whereIn('household_id', $householdIds)->get();
         return view('bookings.edit', compact('booking', 'cars', 'households'));
     }
 
@@ -70,8 +72,8 @@ class BookingController extends Controller
         $validated = $request->validate([
             'household_id' => 'required|exists:households,id',
             'car_id' => 'required|exists:cars,id',
-            'start_time' => 'required|date_format:Y-m-d H:i',
-            'end_time' => 'required|date_format:Y-m-d H:i|after:start_time',
+            'start_time' => 'required|date',
+            'end_time' => 'required|date|after:start_time',
             'reason' => 'nullable|string|max:500',
         ]);
 

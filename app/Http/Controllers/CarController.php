@@ -14,7 +14,7 @@ class CarController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $households = $user->households()->pluck('id');
+        $households = $user->households()->pluck('households.id');
         $cars = Car::whereIn('household_id', $households)->with('household', 'bookings')->get();
         return view('cars.index', compact('cars'));
     }

@@ -16,7 +16,7 @@ class HouseholdFactory extends Factory
             'name' => fake()->lastName() . ' Household',
             'street' => fake()->streetAddress(),
             'city' => fake()->city(),
-            'postal_code' => fake()->postcode(),
+            'zip' => fake()->postcode(),
             'country' => fake()->country(),
         ];
     }
