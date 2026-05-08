@@ -23,7 +23,7 @@
                 </svg>
             </div>
             <div>
-                <p class="text-2xl font-bold text-gray-900">{{ $householdsCount }}</p>
+                <p class="text-2xl font-bold text-gray-900">{{ $households->count() }}</p>
                 <p class="text-sm text-gray-500">Households</p>
             </div>
         </a>
@@ -41,10 +41,10 @@
             </div>
         </a>
 
-        <a href="{{ route('bookings.index') }}" class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4 hover:shadow-md transition group">
+        <a href="{{ route('bookings.index') }}?status=pending" class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4 hover:shadow-md transition group">
             <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center group-hover:bg-yellow-200 transition">
                 <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
             <div>
@@ -56,21 +56,40 @@
 
     {{-- Calendar --}}
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+
         {{-- Calendar header --}}
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-semibold text-gray-900">
-                {{ $startOfMonth->translatedFormat('F Y') }}
+                {{ $startOfMonth->format('F Y') }}
             </h2>
-            <div class="flex gap-2">
-                <a href="?year={{ $month === 1 ? $year - 1 : $year }}&month={{ $month === 1 ? 12 : $month - 1 }}"
+
+            {{-- Household filter (only shown when user has multiple households) --}}
+            @if($households->count() > 1)
+                <div class="flex flex-wrap gap-2">
+                    <a href="?year={{ $year }}&month={{ $month }}"
+                       class="px-3 py-1 rounded-full text-xs font-medium transition {{ !$selectedHouseholdId ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                        All
+                    </a>
+                    @foreach($households as $household)
+                        <a href="?year={{ $year }}&month={{ $month }}&household_id={{ $household->id }}"
+                           class="px-3 py-1 rounded-full text-xs font-medium transition {{ $selectedHouseholdId == $household->id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
+                            {{ $household->name }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- Month navigation --}}
+            <div class="flex items-center gap-1">
+                <a href="?year={{ $month === 1 ? $year - 1 : $year }}&month={{ $month === 1 ? 12 : $month - 1 }}{{ $selectedHouseholdId ? '&household_id='.$selectedHouseholdId : '' }}"
                    class="p-2 rounded-lg hover:bg-gray-100 transition">
                     <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
-                <a href="?year={{ now()->year }}&month={{ now()->month }}"
-                   class="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition">Today</a>
-                <a href="?year={{ $month === 12 ? $year + 1 : $year }}&month={{ $month === 12 ? 1 : $month + 1 }}"
+                <a href="?year={{ now()->year }}&month={{ now()->month }}{{ $selectedHouseholdId ? '&household_id='.$selectedHouseholdId : '' }}"
+                   class="px-3 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition">Today</a>
+                <a href="?year={{ $month === 12 ? $year + 1 : $year }}&month={{ $month === 12 ? 1 : $month + 1 }}{{ $selectedHouseholdId ? '&household_id='.$selectedHouseholdId : '' }}"
                    class="p-2 rounded-lg hover:bg-gray-100 transition">
                     <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -80,48 +99,96 @@
         </div>
 
         {{-- Day headers --}}
-        <div class="grid grid-cols-7 border-b border-gray-200">
+        <div class="grid grid-cols-7 border-b border-gray-200 bg-gray-50">
             @foreach(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as $day)
-                <div class="py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wide">{{ $day }}</div>
+                <div class="py-2 text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ $day }}</div>
             @endforeach
         </div>
 
         {{-- Calendar grid --}}
         @php
             $startDay = $startOfMonth->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
-            $endDay = $startOfMonth->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY);
-            $currentDay = $startDay->copy();
-            $bookingsByDay = $bookings->groupBy(fn($b) => \Illuminate\Support\Carbon::parse($b->start_time)->format('Y-m-d'));
+            $endDay   = $startOfMonth->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY);
+            $cursor   = $startDay->copy();
+            $bookingsByDay = $bookings->groupBy(fn($b) => $b->start_time->format('Y-m-d'));
+
+            $carColors = ['bg-indigo-100 text-indigo-800 border-indigo-200', 'bg-pink-100 text-pink-800 border-pink-200', 'bg-teal-100 text-teal-800 border-teal-200', 'bg-orange-100 text-orange-800 border-orange-200', 'bg-purple-100 text-purple-800 border-purple-200', 'bg-cyan-100 text-cyan-800 border-cyan-200'];
+            $carColorMap = [];
+            $colorIndex  = 0;
         @endphp
 
         <div class="grid grid-cols-7">
-            @while($currentDay <= $endDay)
+            @while($cursor <= $endDay)
                 @php
-                    $dayKey = $currentDay->format('Y-m-d');
-                    $isCurrentMonth = $currentDay->month === $month;
-                    $isToday = $currentDay->isToday();
-                    $dayBookings = $bookingsByDay->get($dayKey, collect());
+                    $dayKey      = $cursor->format('Y-m-d');
+                    $inMonth     = $cursor->month === $month;
+                    $isToday     = $cursor->isToday();
+                    $isWeekend   = $cursor->isWeekend();
+                    $dayBookings = $bookingsByDay->get($dayKey, collect())->sortBy('start_time');
                 @endphp
-                <div class="min-h-24 border-b border-r border-gray-100 p-1.5 {{ !$isCurrentMonth ? 'bg-gray-50' : '' }}">
-                    <span class="text-xs font-medium {{ $isToday ? 'bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center' : ($isCurrentMonth ? 'text-gray-900' : 'text-gray-400') }}">
-                        {{ $currentDay->day }}
-                    </span>
-                    <div class="mt-1 space-y-0.5">
+
+                <div class="min-h-28 border-b border-r border-gray-100 p-1.5 {{ !$inMonth ? 'bg-gray-50/60' : ($isWeekend ? 'bg-blue-50/30' : '') }}">
+                    {{-- Day number --}}
+                    <div class="flex justify-end mb-1">
+                        <span class="text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full
+                            {{ $isToday ? 'bg-blue-600 text-white' : ($inMonth ? 'text-gray-700' : 'text-gray-300') }}">
+                            {{ $cursor->day }}
+                        </span>
+                    </div>
+
+                    {{-- Bookings --}}
+                    <div class="space-y-0.5">
                         @foreach($dayBookings->take(3) as $booking)
+                            @php
+                                $carId = $booking->car_id;
+                                if (!isset($carColorMap[$carId])) {
+                                    $carColorMap[$carId] = $carColors[$colorIndex % count($carColors)];
+                                    $colorIndex++;
+                                }
+                                $colorClass = $carColorMap[$carId];
+                            @endphp
                             <a href="{{ route('bookings.show', $booking) }}"
-                               class="block text-xs px-1.5 py-0.5 rounded truncate
-                                {{ $booking->status === 'approved' ? 'bg-green-100 text-green-800' : ($booking->status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800') }}">
-                                {{ $booking->car->brand }} {{ $booking->car->model }}
+                               title="{{ $booking->car->brand }} {{ $booking->car->model }} — {{ $booking->user->fullName }}&#10;{{ $booking->start_time->format('H:i') }} → {{ $booking->end_time->format('H:i') }}&#10;{{ ucfirst($booking->status) }}"
+                               class="group flex items-center gap-1 text-xs px-1.5 py-0.5 rounded border {{ $colorClass }} hover:opacity-80 transition truncate">
+                                <span class="font-semibold shrink-0">{{ $booking->start_time->format('H:i') }}</span>
+                                <span class="truncate">{{ $booking->car->brand }} {{ $booking->car->model }}</span>
+                                @if($booking->status === 'pending')
+                                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-500 shrink-0 ml-auto"></span>
+                                @elseif($booking->status === 'rejected')
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0 ml-auto"></span>
+                                @endif
                             </a>
                         @endforeach
                         @if($dayBookings->count() > 3)
-                            <span class="text-xs text-gray-400 px-1.5">+{{ $dayBookings->count() - 3 }} more</span>
+                            <a href="{{ route('bookings.index') }}" class="block text-xs text-gray-400 px-1.5 hover:text-blue-600 transition">
+                                +{{ $dayBookings->count() - 3 }} more
+                            </a>
                         @endif
                     </div>
                 </div>
-                @php $currentDay->addDay() @endphp
+
+                @php $cursor->addDay() @endphp
             @endwhile
         </div>
+
+        {{-- Legend --}}
+        @if($carColorMap)
+            <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex flex-wrap gap-4 text-xs text-gray-500">
+                <span class="font-medium text-gray-600">Cars:</span>
+                @foreach($bookings->unique('car_id') as $booking)
+                    @if(isset($carColorMap[$booking->car_id]))
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded {{ explode(' ', $carColorMap[$booking->car_id])[0] }} border {{ explode(' ', $carColorMap[$booking->car_id])[2] }}"></span>
+                            {{ $booking->car->brand }} {{ $booking->car->model }}
+                        </span>
+                    @endif
+                @endforeach
+                <span class="ml-4 flex items-center gap-3">
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span> Pending</span>
+                    <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Rejected</span>
+                </span>
+            </div>
+        @endif
     </div>
 
 </div>

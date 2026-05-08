@@ -1,58 +1,219 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FamilyDrive
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> Shared car management for households — book, approve, and coordinate family vehicles without WhatsApp threads.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 🧠 Concept
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### What problem are you solving?
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+In Belgium, many families share one or two cars across multiple household members — parents, adult children, partners. Coordinating who uses the car and when typically happens through chat groups, sticky notes on the fridge, or just plain conflict at the front door.
 
-## Learning Laravel
+**FamilyDrive** replaces that chaos with a structured booking system: members request a car, admins approve or reject it, and everyone sees the same calendar in real time.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Why does this matter in Belgium?
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Car ownership is high but shared** — Belgium has roughly 6.5 million registered passenger vehicles for ~5 million households. Many families own one or two cars expected to serve multiple drivers.
+- **Public transport gaps** — outside Brussels, Antwerp, and Ghent, public transport coverage is limited. The family car remains essential for work, school runs, and medical appointments.
+- **Multi-generational living** — multigenerational households and co-housing arrangements are increasingly common in Belgium. Multiple adults, one shared asset, zero coordination system.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Who are the users?
 
-## Agentic Development
+| Role | Scenario |
+|------|----------|
+| **Household admin** | Parent or primary car owner who approves/rejects booking requests and manages household members |
+| **Household member** | Adult child, partner, or co-habitant who books the car and waits for approval |
+| **Multi-household member** | Someone belonging to more than one household (e.g. splits time between two homes) — sees all their cars in one unified calendar |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## ⚙️ Installation
+
+### Requirements
+
+- PHP 8.2+
+- Composer
+- Node.js 18+ & npm
+- MySQL 8+ or MariaDB 10.6+
+
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/your-username/familydrive.git
+cd familydrive
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install dependencies
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Configure the environment
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open `.env` and fill in your database credentials:
 
-## Security Vulnerabilities
+```env
+APP_NAME=FamilyDrive
+APP_URL=http://localhost:8000
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=familydrive
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
+| Variable | Description |
+|----------|-------------|
+| `APP_NAME` | Name shown in the browser tab |
+| `APP_URL` | Full base URL of your installation |
+| `DB_DATABASE` | MySQL database name (must be created manually) |
+| `DB_USERNAME` / `DB_PASSWORD` | MySQL credentials |
+
+### 4. Create the database
+
+```sql
+CREATE DATABASE familydrive CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 5. Run migrations + seed
+
+```bash
+php artisan migrate --seed
+```
+
+This creates all tables and populates them with:
+
+| Table | Records |
+|-------|---------|
+| Users | 5 (including a fixed test account) |
+| Households | 3 with full address data |
+| Household members | ~3 members each, with admin/member roles |
+| Cars | 2 per household (6 total) |
+| Bookings | ~5 per household spread over the current month |
+| Booking approvals | 70% of bookings have an approval record |
+| Approval rules | 2 per household |
+
+### 6. Build frontend assets
+
+```bash
+# Development (with hot reload via Vite)
+npm run dev
+
+# Production build
+npm run build
+```
+
+### 7. Start the server
+
+```bash
+php artisan serve
+```
+
+Go to [http://127.0.0.1:8000](http://127.0.0.1:8000) and log in with:
+
+```
+Email:    wout@vanlommel.com
+Password: password
+```
+
+---
+
+## 🧪 Usage
+
+### Dashboard & Calendar
+
+The home screen shows:
+
+- A **monthly calendar** with all bookings from your households
+- Each calendar event shows the **start time + car name**, colour-coded per vehicle
+- A small dot indicates booking status — yellow for pending, red for rejected (no dot = approved)
+- **Household filter tabs** appear automatically when you belong to multiple households
+- Navigate months with the arrow buttons, or click **Today** to jump back to the current month
+
+### Creating a booking
+
+1. Click **+ New Booking** from the dashboard or bookings page
+2. Select the household and the car you need
+3. Set start and end date/time
+4. Optionally add a reason (visible to the admin)
+5. Submit — the booking enters **pending** status until an admin acts on it
+
+### Approving or rejecting
+
+Any admin of the household can open a pending booking and click **Approve** or **Reject**. The status updates immediately and the calendar reflects it in real time on next load.
+
+### Managing a household
+
+- Create a household — you automatically become its admin
+- From the household detail page, add members by email address and assign them a role
+- Each household has its own car fleet, member list, and booking history
+
+### Bookings list
+
+The bookings page groups bookings into **Upcoming** and **Past** sections. Use the filter bar at the top to show only pending, approved, or rejected bookings, or filter by household.
+
+### Example scenarios
+
+**Scenario 1 — Saturday grocery run**
+> Lena (member) books the Toyota Yaris for Saturday 09:00–12:00. Her father (admin) approves it. The car block turns solid on the calendar and no one else will accidentally take it.
+
+**Scenario 2 — Conflicting requests**
+> Pieter requests the same Yaris on Saturday 10:00–14:00. The admin sees the overlap, rejects Pieter's request, and Pieter sees the rejection in his bookings list.
+
+**Scenario 3 — Multi-household user**
+> An au pair lives with two different families and belongs to both households. She sees both households' cars in one calendar. She can filter to either household with one click.
+
+---
+
+## 🔥 Momentum Factor
+
+### What makes this app powerful?
+
+- **Zero coordination overhead** — every booking is structured, timestamped, and requires explicit approval. "I thought you weren't using it" stops being a conversation.
+- **Multi-household in one account** — the calendar merges all your households without confusion. Filter with one click when you need focus.
+- **Approval rules engine** — the `approval_rules` table lays the foundation for automated logic: max days in advance, time-slot restrictions per user, maximum bookings per week. Currently reviewed manually — trivially extensible to run automatically on every new booking.
+- **Soft deletes throughout** — nothing is destroyed, only archived. Audit who had the car on any given date without losing data.
+- **Role-based access built in** — admins and members have different capabilities without heavyweight permission packages. The pattern is clean and easy to extend.
+
+### How could it scale into a real product?
+
+| Feature | What it unlocks |
+|---------|----------------|
+| **Push / email notifications** | Alert members when a booking is approved or rejected; notify admins of new requests |
+| **Recurring bookings** | "Every Tuesday morning" for commuters with predictable patterns |
+| **Conflict detection** | Automatically block overlapping bookings for the same car |
+| **Invite links** | Join a household via a shareable link instead of email lookup by an admin |
+| **Mobile app** | A React Native wrapper around the same API — same data, native feel |
+| **Insurance & usage logs** | Exportable log of who drove when — useful for claims and parental oversight of young drivers |
+| **Cooperative fleet** | Scale households into organisations — neighbourhood car-sharing, office fleets, co-housing communities |
+
+The data model is clean enough that FamilyDrive could grow from a family tool into a **community car-sharing platform** with minimal architectural changes. Households become organisations, members get subscription plans, and bookings feed into billing.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | Laravel 13 (PHP 8.2+) |
+| Frontend | Blade templates + Tailwind CSS |
+| Database | MySQL 8 |
+| Auth | Laravel built-in session auth |
+| Data safety | Eloquent `SoftDeletes` on all major models |
+| Dev tooling | Vite, Laravel Factories & Seeders |
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT
