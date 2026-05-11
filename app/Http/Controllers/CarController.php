@@ -49,21 +49,27 @@ class CarController extends Controller
 
     public function show(Car $car)
     {
-        abort_if(!Auth::user()->households()->where('household_id', $car->household_id)->exists(), 403);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_if(!$user->households()->where('household_id', $car->household_id)->exists(), 403);
         $car->load('household', 'bookings.user');
         return view('cars.show', compact('car'));
     }
 
     public function edit(Car $car)
     {
-        abort_if(!Auth::user()->households()->where('household_id', $car->household_id)->exists(), 403);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_if(!$user->households()->where('household_id', $car->household_id)->exists(), 403);
         $households = Auth::user()->households;
         return view('cars.edit', compact('car', 'households'));
     }
 
     public function update(Request $request, Car $car)
     {
-        abort_if(!Auth::user()->households()->where('household_id', $car->household_id)->exists(), 403);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_if(!$user->households()->where('household_id', $car->household_id)->exists(), 403);
         $validated = $request->validate([
             'household_id' => 'required|exists:households,id',
             'brand' => 'required|string|max:255',
@@ -79,7 +85,9 @@ class CarController extends Controller
 
     public function destroy(Car $car)
     {
-        abort_if(!Auth::user()->households()->where('household_id', $car->household_id)->exists(), 403);
+        /** @var User $user */
+        $user = Auth::user();
+        abort_if(!$user->households()->where('household_id', $car->household_id)->exists(), 403);
         $car->delete();
         return redirect()->route('cars.index')->with('success', 'Car deleted!');
     }
