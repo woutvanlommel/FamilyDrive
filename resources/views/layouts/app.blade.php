@@ -121,7 +121,7 @@
 
             <!-- Content Area -->
             <div class="flex-1 overflow-auto">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="@yield('wrapperClass', 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8')">
                     <!-- Flash Messages -->
                     @if (session('success'))
                         <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800">
