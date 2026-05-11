@@ -19,7 +19,7 @@
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">1 — Household</p>
             <div class="grid grid-cols-1 sm:grid-cols-{{ $households->count() > 3 ? '2' : $households->count() }} gap-2">
                 @foreach($households as $household)
-                    <a href="{{ route('bookings.create') }}?household_id={{ $household->id }}"
+                    <a href="{{ route('bookings.create', ['household_id' => $household->id, 'car_id' => $selectedCarId]) }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-lg border-2 transition
                            {{ $selectedHouseholdId == $household->id ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50' }}">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0
@@ -55,7 +55,7 @@
                             <label class="flex items-center gap-3 px-4 py-3 rounded-lg border-2 cursor-pointer transition
                                 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 border-gray-200 hover:border-gray-300 hover:bg-gray-50">
                                 <input type="radio" name="car_id" value="{{ $car->id }}"
-                                    {{ old('car_id') == $car->id ? 'checked' : '' }} class="sr-only">
+                                    {{ (old('car_id') ?? $selectedCarId) == $car->id ? 'checked' : '' }} class="sr-only">
                                 <div class="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l1.5 1M13 16l1.5-1" />

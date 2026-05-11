@@ -43,17 +43,20 @@ class HouseholdController extends Controller
 
     public function show(Household $household)
     {
+        abort_if(!Auth::user()->households()->where('household_id', $household->id)->exists(), 403);
         $household->load('users', 'cars', 'bookings.user');
         return view('households.show', compact('household'));
     }
 
     public function edit(Household $household)
     {
+        abort_if(!Auth::user()->households()->where('household_id', $household->id)->exists(), 403);
         return view('households.edit', compact('household'));
     }
 
     public function update(Request $request, Household $household)
     {
+        abort_if(!Auth::user()->households()->where('household_id', $household->id)->exists(), 403);
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'street' => 'nullable|string|max:255',
@@ -69,6 +72,7 @@ class HouseholdController extends Controller
 
     public function destroy(Household $household)
     {
+        abort_if(!Auth::user()->households()->where('household_id', $household->id)->exists(), 403);
         $household->delete();
         return redirect()->route('households.index')->with('success', 'Household deleted!');
     }

@@ -18,7 +18,7 @@
             </div>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('bookings.create') }}"
+            <a href="{{ route('bookings.create', ['household_id' => $car->household_id, 'car_id' => $car->id]) }}"
                class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition">
                 Book now
             </a>

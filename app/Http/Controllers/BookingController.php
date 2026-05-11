@@ -23,10 +23,11 @@ class BookingController extends Controller
     {
         $households = Auth::user()->households;
         $selectedHouseholdId = request('household_id');
+        $selectedCarId = request('car_id');
         $cars = $selectedHouseholdId
             ? Car::where('household_id', $selectedHouseholdId)->get()
             : collect();
-        return view('bookings.create', compact('cars', 'households', 'selectedHouseholdId'));
+        return view('bookings.create', compact('cars', 'households', 'selectedHouseholdId', 'selectedCarId'));
     }
 
     public function store(Request $request)
