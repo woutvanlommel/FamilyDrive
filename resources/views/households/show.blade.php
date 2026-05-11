@@ -15,7 +15,7 @@
                 <h1 class="text-2xl font-bold text-gray-900">{{ $household->name }}</h1>
                 @if($household->street)
                     <p class="text-sm text-gray-400 mt-0.5">
-                        {{ $household->street }}, {{ $household->postal_code }} {{ $household->city }}, {{ $household->country }}
+                        {{ $household->street }}, {{ $household->zip }} {{ $household->city }}, {{ $household->country }}
                     </p>
                 @endif
             </div>

@@ -49,7 +49,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Postal Code</label>
-                        <input type="text" name="postal_code" value="{{ old('postal_code') }}"
+                        <input type="text" name="zip" value="{{ old('zip') }}"
                             placeholder="e.g. 1000"
                             class="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     </div>

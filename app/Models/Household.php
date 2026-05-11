@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'street', 'city', 'postal_code', 'country'])]
+#[Fillable(['name', 'street', 'city', 'zip', 'country'])]
 class Household extends Model
 {
     use HasFactory, SoftDeletes;

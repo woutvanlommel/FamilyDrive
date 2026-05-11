@@ -28,7 +28,7 @@ class HouseholdController extends Controller
             'name' => 'required|string|max:255',
             'street' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:255',
-            'postal_code' => 'nullable|string|max:10',
+            'zip' => 'nullable|string|max:10',
             'country' => 'nullable|string|max:255',
         ]);
 
@@ -58,7 +58,7 @@ class HouseholdController extends Controller
             'name' => 'required|string|max:255',
             'street' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:255',
-            'postal_code' => 'nullable|string|max:10',
+            'zip' => 'nullable|string|max:10',
             'country' => 'nullable|string|max:255',
         ]);
 
